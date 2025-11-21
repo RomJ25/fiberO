@@ -3,78 +3,297 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Fiber Dashboard</title>
-
-    <!-- Fonts: Heebo for clean Hebrew typography -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap"
-      rel="stylesheet"
-    />
-
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-
-    <!-- Chart.js -->
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-
-    <!-- Custom Tailwind Configuration -->
-    <script>
-      tailwind.config = {
-        theme: {
-          extend: {
-            fontFamily: {
-              sans: ["Heebo", "sans-serif"],
-            },
-            colors: {
-              navy: {
-                800: "#1e293b",
-                900: "#0f172a",
-              },
-              optic: {
-                50: "#f0fdfa",
-                100: "#ccfbf1",
-                400: "#2dd4bf",
-                500: "#14b8a6",
-                600: "#0d9488",
-              },
-              brand: {
-                blue: "#2563eb",
-                green: "#10b981",
-                amber: "#f59e0b",
-              },
-            },
-          },
-        },
-      };
-    </script>
+    <title>Fiber Dashboard - Offline</title>
 
     <style>
-      body {
-        background-color: #f8fafc;
+      /* CSS Reset & Base */
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
       }
-      /* Centered layout adjustments */
+
+      body {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Heebo",
+          Tahoma, Arial, sans-serif;
+        background-color: #f8fafc;
+        color: #1e293b;
+        line-height: 1.5;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        padding: 2rem 0;
+      }
+
+      /* Color Variables */
+      :root {
+        --navy-800: #1e293b;
+        --navy-900: #0f172a;
+        --optic-50: #f0fdfa;
+        --optic-100: #ccfbf1;
+        --optic-400: #2dd4bf;
+        --optic-500: #14b8a6;
+        --optic-600: #0d9488;
+        --blue-600: #2563eb;
+        --blue-500: #3b82f6;
+        --green-500: #10b981;
+        --amber-500: #f59e0b;
+        --slate-100: #f1f5f9;
+        --slate-200: #e2e8f0;
+        --slate-400: #94a3b8;
+        --slate-500: #64748b;
+        --slate-800: #1e293b;
+      }
+
+      /* Container */
       .centered-container {
-        max-width: 1000px; /* Constrained width for that "centered app" feel */
+        max-width: 1000px;
         margin: 0 auto;
+        width: 100%;
+        padding: 0 1rem;
+        display: flex;
+        flex-direction: column;
+        gap: 2rem;
+      }
+
+      /* Header Section */
+      .header-section {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+        gap: 1.5rem;
+      }
+
+      .brand-icon {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        width: 3rem;
+        height: 3rem;
+        border-radius: 50%;
+        background-color: var(--navy-900);
+        color: var(--optic-400);
+        margin-bottom: 0.75rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+      }
+
+      .brand-icon svg {
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+
+      h1 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        color: var(--navy-900);
+        letter-spacing: -0.025em;
+      }
+
+      .subtitle {
+        color: var(--slate-500);
+        margin-top: 0.5rem;
+      }
+
+      /* Region Tabs */
+      .region-tabs-container {
+        background-color: white;
+        padding: 0.375rem;
+        border-radius: 9999px;
+        box-shadow: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+        border: 1px solid var(--slate-200);
+        display: inline-flex;
+      }
+
+      .region-tabs {
+        display: flex;
+        gap: 0.25rem;
+      }
+
+      .region-tab {
+        padding: 0.5rem 1rem;
+        border-radius: 9999px;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        border: none;
+        background: transparent;
+      }
+
+      .region-tab.active {
+        background-color: var(--navy-900);
+        color: white;
+        box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        transform: scale(1.02);
+      }
+
+      .region-tab:not(.active) {
+        color: var(--slate-500);
+      }
+
+      .region-tab:not(.active):hover {
+        background-color: var(--slate-100);
+        color: var(--navy-900);
+        transform: scale(1.05);
+      }
+
+      /* Chart Cards */
+      .chart-card {
+        background-color: white;
+        border-radius: 1.5rem;
+        box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+        border: 1px solid var(--slate-100);
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+        overflow: hidden;
+      }
+
+      .chart-card.with-gradient::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(
+          to right,
+          var(--optic-400),
+          var(--blue-500)
+        );
+      }
+
+      .chart-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1.5rem;
+      }
+
+      .chart-title {
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--navy-900);
+        transition: opacity 0.3s ease-in-out;
+      }
+
+      .chart-desc {
+        font-size: 0.875rem;
+        color: var(--slate-400);
+        transition: opacity 0.3s ease-in-out;
+      }
+
+      .chart-canvas-container {
+        position: relative;
+        width: 100%;
+        height: 250px;
+      }
+
+      .chart-canvas-container.small {
+        height: 200px;
+      }
+
+      canvas {
+        width: 100%;
+        height: 100%;
+      }
+
+      /* Metric Tabs */
+      .metric-tabs-container {
+        display: flex;
+        justify-content: center;
+      }
+
+      .metric-tabs {
+        background-color: var(--slate-100);
+        padding: 0.25rem;
+        border-radius: 0.75rem;
+        display: inline-flex;
+        gap: 0.25rem;
+      }
+
+      .metric-tab {
+        padding: 0.5rem 1.5rem;
+        border-radius: 0.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        cursor: pointer;
+        border: none;
+        background: transparent;
+        color: var(--slate-500);
+      }
+
+      .metric-tab.active {
+        background-color: white;
+        color: var(--navy-900);
+        font-weight: 700;
+        box-shadow: 0 2px 8px 0 rgba(0, 0, 0, 0.08);
+        transform: scale(1.05);
+      }
+
+      .metric-tab:not(.active):hover {
+        color: var(--navy-800);
+        background-color: rgba(255, 255, 255, 0.5);
+        transform: scale(1.02);
+      }
+
+      .metric-value-container {
+        text-align: left;
+      }
+
+      .metric-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        transition: color 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+      }
+
+      .metric-value-label {
+        font-size: 0.75rem;
+        color: var(--slate-400);
+        display: block;
+      }
+
+      .metric-value.blue {
+        color: var(--blue-600);
+      }
+
+      .metric-value.amber {
+        color: var(--amber-500);
+      }
+
+      .metric-value.green {
+        color: var(--green-500);
+      }
+
+      /* Responsive */
+      @media (max-width: 640px) {
+        h1 {
+          font-size: 1.875rem;
+        }
+
+        .chart-card {
+          padding: 1.5rem;
+        }
+
+        .metric-tab {
+          padding: 0.5rem 1rem;
+        }
       }
     </style>
   </head>
-  <body
-    class="text-slate-800 font-sans antialiased min-h-screen flex flex-col py-8"
-  >
-    <div class="centered-container w-full px-4 flex flex-col gap-8">
-      <!-- 1. HEADER & REGION SELECTION (CENTERED) -->
-      <div class="flex flex-col items-center text-center space-y-6">
-        <!-- Brand / Title -->
+  <body>
+    <div class="centered-container">
+      <!-- 1. HEADER & REGION SELECTION -->
+      <div class="header-section">
         <div>
-          <div
-            class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-navy-900 text-optic-400 mb-3 shadow-lg"
-          >
+          <div class="brand-icon">
             <svg
               xmlns="http://www.w3.org/2000/svg"
-              class="h-6 w-6"
               fill="none"
               viewBox="0 0 24 24"
               stroke="currentColor"
@@ -87,116 +306,628 @@
               />
             </svg>
           </div>
-          <h1 class="text-4xl font-bold text-navy-900 tracking-tight">
-            קטיעות סיבים (אופטים)
-          </h1>
-          <p class="text-slate-500 mt-2">מערכת ניטור תשתית מרכזית</p>
+          <h1>קטיעות סיבים</h1>
+          <p class="subtitle">מערכת ניטור לקטיעות פונטציאליות</p>
         </div>
 
-        <!-- Region Tabs (Pill Shape, Centered) -->
-        <div
-          class="bg-white p-1.5 rounded-full shadow-sm border border-slate-200 inline-flex"
-        >
-          <div id="region-tabs" class="flex gap-1">
+        <div class="region-tabs-container">
+          <div id="region-tabs" class="region-tabs">
             <!-- JS Injected -->
           </div>
         </div>
       </div>
 
       <!-- 2. TOP GRAPH: STATUS (CUTS) -->
-      <div
-        class="bg-white rounded-3xl shadow-lg border border-slate-100 p-8 flex flex-col relative overflow-hidden"
-      >
-        <div
-          class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-optic-400 to-blue-500"
-        ></div>
-
-        <div class="flex justify-between items-center mb-6">
+      <div class="chart-card with-gradient">
+        <div class="chart-header">
           <div>
-            <h2 class="text-xl font-bold text-navy-900">סטטוס חיבור רציף</h2>
-            <p class="text-sm text-slate-400">14 ימים אחרונים</p>
-          </div>
-          <div class="flex items-center gap-2">
-            <span
-              class="w-2 h-2 rounded-full bg-optic-500 animate-pulse"
-            ></span>
-            <span class="text-xs font-medium text-slate-500">Live Data</span>
+            <h2 class="chart-title">סטטוס חיבור רציף</h2>
+            <p class="chart-desc">14 ימים אחרונים</p>
           </div>
         </div>
 
-        <div class="relative h-[250px] w-full">
+        <div class="chart-canvas-container">
           <canvas id="mainChart"></canvas>
         </div>
       </div>
 
-      <!-- 3. MIDDLE TABS: GENERIC METRIC SELECTION (CENTERED) -->
-      <div class="flex justify-center">
-        <div class="bg-slate-100 p-1 rounded-xl inline-flex gap-1">
+      <!-- 3. MIDDLE TABS: METRIC SELECTION -->
+      <div class="metric-tabs-container">
+        <div class="metric-tabs">
           <button
             onclick="setMetric('metric1')"
             id="btn-metric1"
-            class="px-6 py-2 rounded-lg text-sm font-medium transition-all"
+            class="metric-tab"
           >
-            מדד מוביל 1
+            מדד מובילי 1
           </button>
           <button
             onclick="setMetric('metric2')"
             id="btn-metric2"
-            class="px-6 py-2 rounded-lg text-sm font-medium transition-all"
+            class="metric-tab"
           >
-            מדד מוביל 2
+            מדד מובילי 2
           </button>
           <button
             onclick="setMetric('metric3')"
             id="btn-metric3"
-            class="px-6 py-2 rounded-lg text-sm font-medium transition-all"
+            class="metric-tab"
           >
-            מדד מוביל 3
+            מדד מובילי 3
           </button>
         </div>
       </div>
 
-      <!-- 4. BOTTOM GRAPH: SELECTED METRIC (GENERIC) -->
-      <div
-        class="bg-white rounded-3xl shadow-lg border border-slate-100 p-8 flex flex-col"
-      >
-        <div class="flex justify-between items-center mb-6">
+      <!-- 4. BOTTOM GRAPH: SELECTED METRIC -->
+      <div class="chart-card">
+        <div class="chart-header">
           <div>
-            <h2 id="metric-title" class="text-xl font-bold text-navy-900">
-              שם המדד הנבחר
-            </h2>
-            <p id="metric-desc" class="text-sm text-slate-400">
+            <h2 id="metric-title" class="chart-title">שם המדד הנבחר</h2>
+            <p id="metric-desc" class="chart-desc">
               תיאור כללי של הנתונים המוצגים
             </p>
           </div>
-          <!-- Dynamic Legend/Value -->
-          <div id="metric-value-container" class="text-right">
-            <span id="metric-value" class="text-2xl font-bold text-brand-blue"
-              >--</span
-            >
-            <span class="text-xs block text-slate-400">ממוצע</span>
+          <div id="metric-value-container" class="metric-value-container">
+            <span id="metric-value" class="metric-value blue">--</span>
+            <span class="metric-value-label">ממוצע</span>
           </div>
         </div>
 
-        <div class="relative h-[200px] w-full">
+        <div class="chart-canvas-container small">
           <canvas id="secondaryChart"></canvas>
         </div>
       </div>
     </div>
 
     <script>
-      // --- Configuration ---
+      // ==========================================
+      // CUSTOM CANVAS CHART LIBRARY WITH ANIMATIONS
+      // ==========================================
+
+      class CustomChart {
+        constructor(canvas, config) {
+          this.canvas = canvas;
+          this.ctx = canvas.getContext("2d");
+          this.config = config;
+          this.data = config.data;
+          this.options = config.options || {};
+          this.type = config.type || "line";
+          this.hoveredIndex = -1;
+
+          // Animation state
+          this.animationProgress = 1;
+          this.animationDuration = 600; // ms
+          this.animationStartTime = null;
+          this.isAnimating = false;
+          this.oldData = null;
+          this.targetData = [...this.data.datasets[0].data];
+          this.currentData = [...this.data.datasets[0].data];
+
+          this.setupCanvas();
+          this.bindEvents();
+          this.render();
+        }
+
+        // Easing function for smooth animations
+        easeOutCubic(t) {
+          return 1 - Math.pow(1 - t, 3);
+        }
+
+        setupCanvas() {
+          const dpr = window.devicePixelRatio || 1;
+          const rect = this.canvas.getBoundingClientRect();
+
+          this.canvas.width = rect.width * dpr;
+          this.canvas.height = rect.height * dpr;
+
+          this.ctx.scale(dpr, dpr);
+
+          this.width = rect.width;
+          this.height = rect.height;
+        }
+
+        bindEvents() {
+          this.canvas.addEventListener("mousemove", (e) => {
+            const rect = this.canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+
+            const datasetLength = this.currentData.length;
+            const padding = this.getPadding();
+            const chartWidth = this.width - padding.left - padding.right;
+            const pointWidth = chartWidth / (datasetLength - 1);
+
+            const index = Math.round((x - padding.left) / pointWidth);
+
+            if (
+              index >= 0 &&
+              index < datasetLength &&
+              x >= padding.left &&
+              x <= this.width - padding.right
+            ) {
+              if (this.hoveredIndex !== index) {
+                this.hoveredIndex = index;
+                if (!this.isAnimating) {
+                  this.render();
+                }
+              }
+            } else if (this.hoveredIndex !== -1) {
+              this.hoveredIndex = -1;
+              if (!this.isAnimating) {
+                this.render();
+              }
+            }
+          });
+
+          this.canvas.addEventListener("mouseleave", () => {
+            if (this.hoveredIndex !== -1) {
+              this.hoveredIndex = -1;
+              if (!this.isAnimating) {
+                this.render();
+              }
+            }
+          });
+
+          window.addEventListener("resize", () => {
+            this.setupCanvas();
+            this.render();
+          });
+        }
+
+        getPadding() {
+          return {
+            top: 20,
+            right: 20,
+            bottom: this.options.scales?.x?.ticks?.display === false ? 10 : 40,
+            left: this.options.scales?.y?.display ? 40 : 20,
+          };
+        }
+
+        startAnimation(newData) {
+          this.oldData = [...this.currentData];
+          this.targetData = [...newData];
+          this.animationStartTime = performance.now();
+          this.isAnimating = true;
+          this.animate();
+        }
+
+        animate() {
+          if (!this.isAnimating) return;
+
+          const currentTime = performance.now();
+          const elapsed = currentTime - this.animationStartTime;
+          const progress = Math.min(elapsed / this.animationDuration, 1);
+
+          this.animationProgress = this.easeOutCubic(progress);
+
+          // Interpolate between old and new data
+          for (let i = 0; i < this.currentData.length; i++) {
+            const oldVal = this.oldData[i];
+            const newVal = this.targetData[i];
+            this.currentData[i] =
+              oldVal + (newVal - oldVal) * this.animationProgress;
+          }
+
+          this.render();
+
+          if (progress < 1) {
+            requestAnimationFrame(() => this.animate());
+          } else {
+            this.isAnimating = false;
+            this.currentData = [...this.targetData];
+            this.render();
+          }
+        }
+
+        render() {
+          this.ctx.clearRect(0, 0, this.width, this.height);
+
+          const padding = this.getPadding();
+          const chartWidth = this.width - padding.left - padding.right;
+          const chartHeight = this.height - padding.top - padding.bottom;
+
+          const dataset = this.data.datasets[0];
+          const data = this.currentData;
+
+          // Calculate scales
+          const yMin =
+            this.options.scales?.y?.min !== undefined
+              ? this.options.scales.y.min
+              : Math.min(...data) - 10;
+          const yMax =
+            this.options.scales?.y?.max !== undefined
+              ? this.options.scales.y.max
+              : Math.max(...data) + 10;
+
+          const yScale = chartHeight / (yMax - yMin);
+
+          // Draw grid
+          if (this.options.scales?.y?.grid?.color) {
+            this.drawGrid(padding, chartWidth, chartHeight, yMin, yMax, yScale);
+          }
+
+          // Draw chart based on type
+          if (this.type === "line") {
+            this.drawLine(
+              dataset,
+              data,
+              padding,
+              chartWidth,
+              chartHeight,
+              yMin,
+              yScale
+            );
+          } else if (this.type === "bar") {
+            this.drawBar(
+              dataset,
+              data,
+              padding,
+              chartWidth,
+              chartHeight,
+              yMin,
+              yScale
+            );
+          }
+
+          // Draw axes
+          this.drawAxes(padding, chartWidth, chartHeight, yMin, yMax, yScale);
+        }
+
+        drawGrid(padding, chartWidth, chartHeight, yMin, yMax, yScale) {
+          this.ctx.strokeStyle = this.options.scales.y.grid.color;
+          this.ctx.lineWidth = 1;
+
+          const steps = 5;
+          for (let i = 0; i <= steps; i++) {
+            const y = padding.top + (chartHeight / steps) * i;
+
+            this.ctx.beginPath();
+            this.ctx.moveTo(padding.left, y);
+            this.ctx.lineTo(padding.left + chartWidth, y);
+            this.ctx.stroke();
+          }
+        }
+
+        drawAxes(padding, chartWidth, chartHeight, yMin, yMax, yScale) {
+          const dataset = this.data.datasets[0];
+          const data = this.currentData;
+
+          // X-axis labels
+          if (this.options.scales?.x?.ticks?.display !== false) {
+            this.ctx.fillStyle =
+              this.options.scales?.x?.ticks?.color || "#94a3b8";
+            this.ctx.font =
+              "12px -apple-system, BlinkMacSystemFont, sans-serif";
+            this.ctx.textAlign = "center";
+
+            this.data.labels.forEach((label, i) => {
+              const x = padding.left + (chartWidth / (data.length - 1)) * i;
+              const y = this.height - padding.bottom + 20;
+
+              this.ctx.fillText(label, x, y);
+            });
+          }
+
+          // Y-axis labels
+          if (this.options.scales?.y?.display) {
+            this.ctx.fillStyle = "#94a3b8";
+            this.ctx.font =
+              "11px -apple-system, BlinkMacSystemFont, sans-serif";
+            this.ctx.textAlign = "right";
+            this.ctx.textBaseline = "middle";
+
+            const steps = 5;
+            for (let i = 0; i <= steps; i++) {
+              const value = yMax - ((yMax - yMin) / steps) * i;
+              const y = padding.top + (chartHeight / steps) * i;
+
+              this.ctx.fillText(Math.round(value), padding.left - 10, y);
+            }
+          }
+        }
+
+        drawLine(
+          dataset,
+          data,
+          padding,
+          chartWidth,
+          chartHeight,
+          yMin,
+          yScale
+        ) {
+          const ctx = this.ctx;
+          const stepped = dataset.stepped || false;
+          const tension = dataset.tension || 0;
+          const dashed = dataset.borderDash || [];
+
+          // Draw fill if specified
+          if (dataset.fill && dataset.backgroundColor) {
+            ctx.save();
+
+            if (
+              typeof dataset.backgroundColor === "string" &&
+              dataset.backgroundColor.startsWith("rgba")
+            ) {
+              ctx.fillStyle = dataset.backgroundColor;
+            } else {
+              // Create gradient
+              const gradient = ctx.createLinearGradient(
+                0,
+                padding.top,
+                0,
+                padding.top + chartHeight
+              );
+              gradient.addColorStop(0, "rgba(20, 184, 166, 0.2)");
+              gradient.addColorStop(1, "rgba(20, 184, 166, 0)");
+              ctx.fillStyle = gradient;
+            }
+
+            ctx.beginPath();
+
+            const firstX = padding.left;
+            const firstY =
+              padding.top + chartHeight - (data[0] - yMin) * yScale;
+            ctx.moveTo(firstX, firstY);
+
+            if (stepped) {
+              for (let i = 0; i < data.length; i++) {
+                const x = padding.left + (chartWidth / (data.length - 1)) * i;
+                const y = padding.top + chartHeight - (data[i] - yMin) * yScale;
+
+                if (i > 0) {
+                  const prevX =
+                    padding.left + (chartWidth / (data.length - 1)) * (i - 1);
+                  ctx.lineTo(
+                    x,
+                    padding.top + chartHeight - (data[i - 1] - yMin) * yScale
+                  );
+                }
+                ctx.lineTo(x, y);
+              }
+            } else if (tension > 0) {
+              this.drawSmoothCurve(
+                data,
+                padding,
+                chartWidth,
+                chartHeight,
+                yMin,
+                yScale,
+                tension
+              );
+            } else {
+              for (let i = 1; i < data.length; i++) {
+                const x = padding.left + (chartWidth / (data.length - 1)) * i;
+                const y = padding.top + chartHeight - (data[i] - yMin) * yScale;
+                ctx.lineTo(x, y);
+              }
+            }
+
+            const lastX = padding.left + chartWidth;
+            const lastY = padding.top + chartHeight;
+            ctx.lineTo(lastX, lastY);
+            ctx.lineTo(firstX, lastY);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+          }
+
+          // Draw line
+          ctx.strokeStyle = dataset.borderColor;
+          ctx.lineWidth = dataset.borderWidth || 2;
+          ctx.setLineDash(dashed);
+
+          ctx.beginPath();
+
+          const firstX = padding.left;
+          const firstY = padding.top + chartHeight - (data[0] - yMin) * yScale;
+          ctx.moveTo(firstX, firstY);
+
+          if (stepped) {
+            for (let i = 0; i < data.length; i++) {
+              const x = padding.left + (chartWidth / (data.length - 1)) * i;
+              const y = padding.top + chartHeight - (data[i] - yMin) * yScale;
+
+              if (i > 0) {
+                const prevX =
+                  padding.left + (chartWidth / (data.length - 1)) * (i - 1);
+                ctx.lineTo(
+                  x,
+                  padding.top + chartHeight - (data[i - 1] - yMin) * yScale
+                );
+              }
+              ctx.lineTo(x, y);
+            }
+          } else if (tension > 0) {
+            this.drawSmoothCurve(
+              data,
+              padding,
+              chartWidth,
+              chartHeight,
+              yMin,
+              yScale,
+              tension
+            );
+          } else {
+            for (let i = 1; i < data.length; i++) {
+              const x = padding.left + (chartWidth / (data.length - 1)) * i;
+              const y = padding.top + chartHeight - (data[i] - yMin) * yScale;
+              ctx.lineTo(x, y);
+            }
+          }
+
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          // Draw points
+          const pointRadius = dataset.pointRadius || 0;
+          const hoverRadius = dataset.pointHoverRadius || 6;
+
+          data.forEach((value, i) => {
+            const x = padding.left + (chartWidth / (data.length - 1)) * i;
+            const y = padding.top + chartHeight - (value - yMin) * yScale;
+
+            if (i === this.hoveredIndex) {
+              // Draw hover point
+              ctx.fillStyle = dataset.borderColor;
+              ctx.beginPath();
+              ctx.arc(x, y, hoverRadius, 0, Math.PI * 2);
+              ctx.fill();
+
+              // Draw tooltip
+              this.drawTooltip(x, y, this.data.labels[i], value);
+            } else if (pointRadius > 0) {
+              ctx.fillStyle = dataset.borderColor;
+              ctx.beginPath();
+              ctx.arc(x, y, pointRadius, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          });
+        }
+
+        drawSmoothCurve(
+          data,
+          padding,
+          chartWidth,
+          chartHeight,
+          yMin,
+          yScale,
+          tension
+        ) {
+          const ctx = this.ctx;
+
+          for (let i = 0; i < data.length - 1; i++) {
+            const x0 = padding.left + (chartWidth / (data.length - 1)) * i;
+            const y0 = padding.top + chartHeight - (data[i] - yMin) * yScale;
+            const x1 =
+              padding.left + (chartWidth / (data.length - 1)) * (i + 1);
+            const y1 =
+              padding.top + chartHeight - (data[i + 1] - yMin) * yScale;
+
+            const cpx = x0 + (x1 - x0) * tension;
+            const cpy = y0;
+            const cpx2 = x1 - (x1 - x0) * tension;
+            const cpy2 = y1;
+
+            ctx.bezierCurveTo(cpx, cpy, cpx2, cpy2, x1, y1);
+          }
+        }
+
+        drawBar(dataset, data, padding, chartWidth, chartHeight, yMin, yScale) {
+          const ctx = this.ctx;
+          const barWidth = (chartWidth / data.length) * 0.8;
+          const gap = (chartWidth / data.length) * 0.2;
+
+          ctx.fillStyle = dataset.backgroundColor;
+
+          data.forEach((value, i) => {
+            const x = padding.left + (chartWidth / data.length) * i + gap / 2;
+            const barHeight = (value - yMin) * yScale;
+            const y = padding.top + chartHeight - barHeight;
+
+            // Draw rounded bar
+            const radius = dataset.borderRadius || 0;
+            this.roundRect(ctx, x, y, barWidth, barHeight, radius);
+
+            if (i === this.hoveredIndex) {
+              ctx.globalAlpha = 0.8;
+              ctx.fill();
+              ctx.globalAlpha = 1;
+
+              // Draw tooltip
+              this.drawTooltip(x + barWidth / 2, y, this.data.labels[i], value);
+            } else {
+              ctx.fill();
+            }
+          });
+        }
+
+        roundRect(ctx, x, y, width, height, radius) {
+          ctx.beginPath();
+          ctx.moveTo(x + radius, y);
+          ctx.lineTo(x + width - radius, y);
+          ctx.quadraticCurveTo(x + width, y, x + width, y + radius);
+          ctx.lineTo(x + width, y + height);
+          ctx.lineTo(x, y + height);
+          ctx.lineTo(x, y + radius);
+          ctx.quadraticCurveTo(x, y, x + radius, y);
+          ctx.closePath();
+        }
+
+        drawTooltip(x, y, label, value) {
+          const ctx = this.ctx;
+          const text = `${label}: ${Math.round(value)}`;
+
+          ctx.font = "12px -apple-system, BlinkMacSystemFont, sans-serif";
+          const metrics = ctx.measureText(text);
+          const tooltipWidth = metrics.width + 16;
+          const tooltipHeight = 28;
+
+          let tooltipX = x - tooltipWidth / 2;
+          let tooltipY = y - tooltipHeight - 10;
+
+          // Keep tooltip in bounds
+          if (tooltipX < 10) tooltipX = 10;
+          if (tooltipX + tooltipWidth > this.width - 10) {
+            tooltipX = this.width - tooltipWidth - 10;
+          }
+          if (tooltipY < 10) tooltipY = y + 20;
+
+          // Draw tooltip background
+          ctx.fillStyle = "rgba(15, 23, 42, 0.95)";
+          ctx.beginPath();
+          ctx.roundRect(tooltipX, tooltipY, tooltipWidth, tooltipHeight, 6);
+          ctx.fill();
+
+          // Draw tooltip text
+          ctx.fillStyle = "white";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(
+            text,
+            tooltipX + tooltipWidth / 2,
+            tooltipY + tooltipHeight / 2
+          );
+        }
+
+        update() {
+          this.render();
+        }
+
+        updateData(newData) {
+          this.startAnimation(newData);
+        }
+
+        updateType(newType) {
+          this.type = newType;
+          this.render();
+        }
+
+        updateDataset(updates) {
+          Object.assign(this.data.datasets[0], updates);
+          if (updates.data) {
+            this.startAnimation(updates.data);
+          } else {
+            this.render();
+          }
+        }
+      }
+
+      // ==========================================
+      // APPLICATION LOGIC
+      // ==========================================
+
       const regions = [
         "צפון הרצועה",
         "עזה",
         "מחנות המרכז",
-        "ח׳אן יונס",
+        "חא'ן יונס",
         "רפיח",
       ];
       let currentRegion = "צפון הרצועה";
-      let currentMetric = "metric1"; // Generic: metric1, metric2, metric3
+      let currentMetric = "metric1";
 
-      // --- Date Labels ---
+      // Date Labels
       function getLast14Days() {
         const dates = [];
         for (let i = 13; i >= 0; i--) {
@@ -210,7 +941,7 @@
       }
       const timeLabels = getLast14Days();
 
-      // --- Data Store ---
+      // Data Store
       const dataStore = {
         "צפון הרצועה": {
           cuts: [100, 100, 100, 0, 0, 0, 50, 100, 100, 100, 100, 100, 100, 100],
@@ -224,7 +955,6 @@
           metric2: [40, 42, 40, 40, 38, 35, 10, 10, 10, 10, 25, 40, 40, 40],
           metric3: [10, 10, 11, 12, 15, 25, 0, 0, 0, 0, 50, 12, 10, 10],
         },
-        // Defaults for others
         default: {
           cuts: [
             100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
@@ -240,32 +970,26 @@
         return dataStore[region] || dataStore["default"];
       }
 
-      // --- Chart Instances ---
+      // Chart Instances
       let mainChart = null;
       let secondaryChart = null;
 
-      // --- Init ---
+      // Initialize
       window.onload = function () {
         renderRegionTabs();
         updateMetricTabsUI();
         initCharts();
       };
 
-      // --- UI Logic ---
+      // UI Logic
       function renderRegionTabs() {
         const container = document.getElementById("region-tabs");
         container.innerHTML = "";
         regions.forEach((region) => {
           const btn = document.createElement("button");
           btn.innerText = region;
-          const isActive = region === currentRegion;
-
-          btn.className = `px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
-            isActive
-              ? "bg-navy-900 text-white shadow-md"
-              : "text-slate-500 hover:bg-slate-50 hover:text-navy-900"
-          }`;
-
+          btn.className =
+            region === currentRegion ? "region-tab active" : "region-tab";
           btn.onclick = () => {
             currentRegion = region;
             renderRegionTabs();
@@ -285,37 +1009,27 @@
         const metrics = ["metric1", "metric2", "metric3"];
         metrics.forEach((m) => {
           const btn = document.getElementById(`btn-${m}`);
-          if (m === currentMetric) {
-            btn.className =
-              "px-6 py-2 rounded-lg text-sm font-bold bg-white text-navy-900 shadow-sm transition-all transform scale-105";
-          } else {
-            btn.className =
-              "px-6 py-2 rounded-lg text-sm font-medium text-slate-500 hover:text-navy-800 transition-all";
-          }
+          btn.className =
+            m === currentMetric ? "metric-tab active" : "metric-tab";
         });
       }
 
-      // --- Chart Logic ---
-
+      // Chart Logic
       function initCharts() {
         // Main Chart (Cuts)
-        const ctx1 = document.getElementById("mainChart").getContext("2d");
-        const gradient1 = ctx1.createLinearGradient(0, 0, 0, 300);
-        gradient1.addColorStop(0, "rgba(20, 184, 166, 0.2)");
-        gradient1.addColorStop(1, "rgba(20, 184, 166, 0)");
-
-        mainChart = new Chart(ctx1, {
+        const canvas1 = document.getElementById("mainChart");
+        mainChart = new CustomChart(canvas1, {
           type: "line",
           data: {
             labels: timeLabels,
             datasets: [
               {
                 data: getData(currentRegion).cuts,
-                borderColor: "#14b8a6", // Optic Teal
-                backgroundColor: gradient1,
+                borderColor: "#14b8a6",
+                backgroundColor: "gradient",
                 borderWidth: 3,
                 fill: true,
-                stepped: true, // Stepped for digital signal look
+                stepped: true,
                 tension: 0,
                 pointRadius: 0,
                 pointHoverRadius: 6,
@@ -323,23 +1037,20 @@
             ],
           },
           options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
             scales: {
               y: { display: false, max: 110, min: -10 },
               x: {
                 grid: { display: false },
-                ticks: { font: { family: "Heebo" }, color: "#94a3b8" },
+                ticks: { color: "#94a3b8" },
               },
             },
           },
         });
 
-        // Secondary Chart (Metrics)
-        const ctx2 = document.getElementById("secondaryChart").getContext("2d");
-        secondaryChart = new Chart(ctx2, {
-          type: "line", // Default type, will change dynamically
+        // Secondary Chart
+        const canvas2 = document.getElementById("secondaryChart");
+        secondaryChart = new CustomChart(canvas2, {
+          type: "line",
           data: {
             labels: timeLabels,
             datasets: [
@@ -351,12 +1062,9 @@
             ],
           },
           options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: { legend: { display: false } },
             scales: {
               y: { display: true, grid: { color: "#f1f5f9" } },
-              x: { grid: { display: false }, ticks: { display: false } }, // Hide X labels on bottom chart to reduce clutter
+              x: { grid: { display: false }, ticks: { display: false } },
             },
           },
         });
@@ -365,63 +1073,61 @@
       }
 
       function updateCharts() {
-        // Update Main
-        mainChart.data.datasets[0].data = getData(currentRegion).cuts;
-        mainChart.update();
-
-        // Update Secondary
+        mainChart.updateData(getData(currentRegion).cuts);
         updateSecondaryChart();
       }
 
       function updateSecondaryChart() {
         const data = getData(currentRegion);
-        const dataset = secondaryChart.data.datasets[0];
         const titleEl = document.getElementById("metric-title");
         const descEl = document.getElementById("metric-desc");
         const valEl = document.getElementById("metric-value");
 
         if (currentMetric === "metric1") {
-          // Generic Visual 1: Bar Chart
-          secondaryChart.config.type = "bar";
-          dataset.data = data.metric1;
-          dataset.backgroundColor = "#3b82f6"; // Blue
-          dataset.borderColor = "transparent";
-          dataset.borderRadius = 4;
+          secondaryChart.updateType("bar");
+          secondaryChart.updateDataset({
+            data: data.metric1,
+            backgroundColor: "#3b82f6",
+            borderColor: "transparent",
+            borderRadius: 4,
+          });
 
           titleEl.innerText = "נתוני מדד 1";
           descEl.innerText = "ויזואליזציה מסוג עמודות";
           valEl.innerText = "84%";
-          valEl.className = "text-2xl font-bold text-blue-600";
+          valEl.className = "metric-value blue";
         } else if (currentMetric === "metric2") {
-          // Generic Visual 2: Area Chart
-          secondaryChart.config.type = "line";
-          dataset.data = data.metric2;
-          dataset.borderColor = "#f59e0b"; // Amber
-          dataset.backgroundColor = "rgba(245, 158, 11, 0.1)";
-          dataset.fill = true;
-          dataset.tension = 0.4;
-          dataset.pointRadius = 3;
-          dataset.borderDash = [];
+          secondaryChart.updateType("line");
+          secondaryChart.updateDataset({
+            data: data.metric2,
+            borderColor: "#f59e0b",
+            backgroundColor: "rgba(245, 158, 11, 0.1)",
+            fill: true,
+            tension: 0.4,
+            pointRadius: 3,
+            borderDash: [],
+          });
 
           titleEl.innerText = "נתוני מדד 2";
           descEl.innerText = "ויזואליזציה מסוג שטח";
           valEl.innerText = "42.5";
-          valEl.className = "text-2xl font-bold text-amber-500";
+          valEl.className = "metric-value amber";
         } else if (currentMetric === "metric3") {
-          // Generic Visual 3: Dashed Line Chart
-          secondaryChart.config.type = "line";
-          dataset.data = data.metric3;
-          dataset.borderColor = "#10b981"; // Green
-          dataset.backgroundColor = "transparent";
-          dataset.borderDash = [5, 5]; // Dashed line
-          dataset.fill = false;
-          dataset.tension = 0.1;
-          dataset.pointRadius = 4;
+          secondaryChart.updateType("line");
+          secondaryChart.updateDataset({
+            data: data.metric3,
+            borderColor: "#10b981",
+            backgroundColor: "transparent",
+            borderDash: [5, 5],
+            fill: false,
+            tension: 0.1,
+            pointRadius: 4,
+          });
 
           titleEl.innerText = "נתוני מדד 3";
           descEl.innerText = "ויזואליזציה קווית";
           valEl.innerText = "12";
-          valEl.className = "text-2xl font-bold text-emerald-500";
+          valEl.className = "metric-value green";
         }
 
         secondaryChart.update();
