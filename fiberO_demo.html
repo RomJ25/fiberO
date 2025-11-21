@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Fiber Dashboard</title>
+
+    <!-- Fonts: Heebo for clean Hebrew typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Custom Tailwind Configuration -->
+    <script>
+      tailwind.config = {
+        theme: {
+          extend: {
+            fontFamily: {
+              sans: ["Heebo", "sans-serif"],
+            },
+            colors: {
+              navy: {
+                800: "#1e293b",
+                900: "#0f172a",
+              },
+              optic: {
+                50: "#f0fdfa",
+                100: "#ccfbf1",
+                400: "#2dd4bf",
+                500: "#14b8a6",
+                600: "#0d9488",
+              },
+              brand: {
+                blue: "#2563eb",
+                green: "#10b981",
+                amber: "#f59e0b",
+              },
+            },
+          },
+        },
+      };
+    </script>
+
+    <style>
+      body {
+        background-color: #f8fafc;
+      }
+      /* Centered layout adjustments */
+      .centered-container {
+        max-width: 1000px; /* Constrained width for that "centered app" feel */
+        margin: 0 auto;
+      }
+    </style>
+  </head>
+  <body
+    class="text-slate-800 font-sans antialiased min-h-screen flex flex-col py-8"
+  >
+    <div class="centered-container w-full px-4 flex flex-col gap-8">
+      <!-- 1. HEADER & REGION SELECTION (CENTERED) -->
+      <div class="flex flex-col items-center text-center space-y-6">
+        <!-- Brand / Title -->
+        <div>
+          <div
+            class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-navy-900 text-optic-400 mb-3 shadow-lg"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-6 w-6"
+              fill="none"
+              viewBox="0 0 24 24"
+              stroke="currentColor"
+            >
+              <path
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                stroke-width="2"
+                d="M13 10V3L4 14h7v7l9-11h-7z"
+              />
+            </svg>
+          </div>
+          <h1 class="text-4xl font-bold text-navy-900 tracking-tight">
+            קטיעות סיבים (אופטים)
+          </h1>
+          <p class="text-slate-500 mt-2">מערכת ניטור תשתית מרכזית</p>
+        </div>
+
+        <!-- Region Tabs (Pill Shape, Centered) -->
+        <div
+          class="bg-white p-1.5 rounded-full shadow-sm border border-slate-200 inline-flex"
+        >
+          <div id="region-tabs" class="flex gap-1">
+            <!-- JS Injected -->
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. TOP GRAPH: STATUS (CUTS) -->
+      <div
+        class="bg-white rounded-3xl shadow-lg border border-slate-100 p-8 flex flex-col relative overflow-hidden"
+      >
+        <div
+          class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-optic-400 to-blue-500"
+        ></div>
+
+        <div class="flex justify-between items-center mb-6">
+          <div>
+            <h2 class="text-xl font-bold text-navy-900">סטטוס חיבור רציף</h2>
+            <p class="text-sm text-slate-400">14 ימים אחרונים</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <span
+              class="w-2 h-2 rounded-full bg-optic-500 animate-pulse"
+            ></span>
+            <span class="text-xs font-medium text-slate-500">Live Data</span>
+          </div>
+        </div>
+
+        <div class="relative h-[250px] w-full">
+          <canvas id="mainChart"></canvas>
+        </div>
+      </div>
+
+      <!-- 3. MIDDLE TABS: GENERIC METRIC SELECTION (CENTERED) -->
+      <div class="flex justify-center">
+        <div class="bg-slate-100 p-1 rounded-xl inline-flex gap-1">
+          <button
+            onclick="setMetric('metric1')"
+            id="btn-metric1"
+            class="px-6 py-2 rounded-lg text-sm font-medium transition-all"
+          >
+            מדד מוביל 1
+          </button>
+          <button
+            onclick="setMetric('metric2')"
+            id="btn-metric2"
+            class="px-6 py-2 rounded-lg text-sm font-medium transition-all"
+          >
+            מדד מוביל 2
+          </button>
+          <button
+            onclick="setMetric('metric3')"
+            id="btn-metric3"
+            class="px-6 py-2 rounded-lg text-sm font-medium transition-all"
+          >
+            מדד מוביל 3
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. BOTTOM GRAPH: SELECTED METRIC (GENERIC) -->
+      <div
+        class="bg-white rounded-3xl shadow-lg border border-slate-100 p-8 flex flex-col"
+      >
+        <div class="flex justify-between items-center mb-6">
+          <div>
+            <h2 id="metric-title" class="text-xl font-bold text-navy-900">
+              שם המדד הנבחר
+            </h2>
+            <p id="metric-desc" class="text-sm text-slate-400">
+              תיאור כללי של הנתונים המוצגים
+            </p>
+          </div>
+          <!-- Dynamic Legend/Value -->
+          <div id="metric-value-container" class="text-right">
+            <span id="metric-value" class="text-2xl font-bold text-brand-blue"
+              >--</span
+            >
+            <span class="text-xs block text-slate-400">ממוצע</span>
+          </div>
+        </div>
+
+        <div class="relative h-[200px] w-full">
+          <canvas id="secondaryChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // --- Configuration ---
+      const regions = [
+        "צפון הרצועה",
+        "עזה",
+        "מחנות המרכז",
+        "ח׳אן יונס",
+        "רפיח",
+      ];
+      let currentRegion = "צפון הרצועה";
+      let currentMetric = "metric1"; // Generic: metric1, metric2, metric3
+
+      // --- Date Labels ---
+      function getLast14Days() {
+        const dates = [];
+        for (let i = 13; i >= 0; i--) {
+          const d = new Date();
+          d.setDate(d.getDate() - i);
+          dates.push(
+            d.toLocaleDateString("he-IL", { day: "numeric", month: "numeric" })
+          );
+        }
+        return dates;
+      }
+      const timeLabels = getLast14Days();
+
+      // --- Data Store ---
+      const dataStore = {
+        "צפון הרצועה": {
+          cuts: [100, 100, 100, 0, 0, 0, 50, 100, 100, 100, 100, 100, 100, 100],
+          metric1: [45, 50, 48, 10, 5, 5, 20, 55, 60, 65, 62, 60, 58, 62],
+          metric2: [20, 22, 25, 15, 15, 15, 18, 22, 24, 26, 25, 24, 22, 24],
+          metric3: [12, 14, 13, 90, 0, 0, 45, 15, 12, 11, 12, 13, 12, 12],
+        },
+        עזה: {
+          cuts: [100, 100, 100, 100, 100, 80, 0, 0, 0, 0, 20, 100, 100, 100],
+          metric1: [80, 82, 85, 80, 75, 60, 0, 0, 0, 0, 15, 70, 80, 82],
+          metric2: [40, 42, 40, 40, 38, 35, 10, 10, 10, 10, 25, 40, 40, 40],
+          metric3: [10, 10, 11, 12, 15, 25, 0, 0, 0, 0, 50, 12, 10, 10],
+        },
+        // Defaults for others
+        default: {
+          cuts: [
+            100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100, 100,
+            100,
+          ],
+          metric1: [60, 62, 65, 61, 63, 60, 58, 62, 64, 66, 65, 63, 61, 60],
+          metric2: [30, 32, 35, 31, 33, 30, 28, 32, 34, 36, 35, 33, 31, 30],
+          metric3: [20, 22, 21, 23, 20, 22, 25, 21, 20, 22, 21, 23, 20, 22],
+        },
+      };
+
+      function getData(region) {
+        return dataStore[region] || dataStore["default"];
+      }
+
+      // --- Chart Instances ---
+      let mainChart = null;
+      let secondaryChart = null;
+
+      // --- Init ---
+      window.onload = function () {
+        renderRegionTabs();
+        updateMetricTabsUI();
+        initCharts();
+      };
+
+      // --- UI Logic ---
+      function renderRegionTabs() {
+        const container = document.getElementById("region-tabs");
+        container.innerHTML = "";
+        regions.forEach((region) => {
+          const btn = document.createElement("button");
+          btn.innerText = region;
+          const isActive = region === currentRegion;
+
+          btn.className = `px-4 py-2 rounded-full text-sm font-medium transition-all duration-200 ${
+            isActive
+              ? "bg-navy-900 text-white shadow-md"
+              : "text-slate-500 hover:bg-slate-50 hover:text-navy-900"
+          }`;
+
+          btn.onclick = () => {
+            currentRegion = region;
+            renderRegionTabs();
+            updateCharts();
+          };
+          container.appendChild(btn);
+        });
+      }
+
+      function setMetric(metric) {
+        currentMetric = metric;
+        updateMetricTabsUI();
+        updateSecondaryChart();
+      }
+
+      function updateMetricTabsUI() {
+        const metrics = ["metric1", "metric2", "metric3"];
+        metrics.forEach((m) => {
+          const btn = document.getElementById(`btn-${m}`);
+          if (m === currentMetric) {
+            btn.className =
+              "px-6 py-2 rounded-lg text-sm font-bold bg-white text-navy-900 shadow-sm transition-all transform scale-105";
+          } else {
+            btn.className =
+              "px-6 py-2 rounded-lg text-sm font-medium text-slate-500 hover:text-navy-800 transition-all";
+          }
+        });
+      }
+
+      // --- Chart Logic ---
+
+      function initCharts() {
+        // Main Chart (Cuts)
+        const ctx1 = document.getElementById("mainChart").getContext("2d");
+        const gradient1 = ctx1.createLinearGradient(0, 0, 0, 300);
+        gradient1.addColorStop(0, "rgba(20, 184, 166, 0.2)");
+        gradient1.addColorStop(1, "rgba(20, 184, 166, 0)");
+
+        mainChart = new Chart(ctx1, {
+          type: "line",
+          data: {
+            labels: timeLabels,
+            datasets: [
+              {
+                data: getData(currentRegion).cuts,
+                borderColor: "#14b8a6", // Optic Teal
+                backgroundColor: gradient1,
+                borderWidth: 3,
+                fill: true,
+                stepped: true, // Stepped for digital signal look
+                tension: 0,
+                pointRadius: 0,
+                pointHoverRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { display: false, max: 110, min: -10 },
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: "Heebo" }, color: "#94a3b8" },
+              },
+            },
+          },
+        });
+
+        // Secondary Chart (Metrics)
+        const ctx2 = document.getElementById("secondaryChart").getContext("2d");
+        secondaryChart = new Chart(ctx2, {
+          type: "line", // Default type, will change dynamically
+          data: {
+            labels: timeLabels,
+            datasets: [
+              {
+                data: [],
+                borderWidth: 2,
+                tension: 0.4,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              y: { display: true, grid: { color: "#f1f5f9" } },
+              x: { grid: { display: false }, ticks: { display: false } }, // Hide X labels on bottom chart to reduce clutter
+            },
+          },
+        });
+
+        updateSecondaryChart();
+      }
+
+      function updateCharts() {
+        // Update Main
+        mainChart.data.datasets[0].data = getData(currentRegion).cuts;
+        mainChart.update();
+
+        // Update Secondary
+        updateSecondaryChart();
+      }
+
+      function updateSecondaryChart() {
+        const data = getData(currentRegion);
+        const dataset = secondaryChart.data.datasets[0];
+        const titleEl = document.getElementById("metric-title");
+        const descEl = document.getElementById("metric-desc");
+        const valEl = document.getElementById("metric-value");
+
+        if (currentMetric === "metric1") {
+          // Generic Visual 1: Bar Chart
+          secondaryChart.config.type = "bar";
+          dataset.data = data.metric1;
+          dataset.backgroundColor = "#3b82f6"; // Blue
+          dataset.borderColor = "transparent";
+          dataset.borderRadius = 4;
+
+          titleEl.innerText = "נתוני מדד 1";
+          descEl.innerText = "ויזואליזציה מסוג עמודות";
+          valEl.innerText = "84%";
+          valEl.className = "text-2xl font-bold text-blue-600";
+        } else if (currentMetric === "metric2") {
+          // Generic Visual 2: Area Chart
+          secondaryChart.config.type = "line";
+          dataset.data = data.metric2;
+          dataset.borderColor = "#f59e0b"; // Amber
+          dataset.backgroundColor = "rgba(245, 158, 11, 0.1)";
+          dataset.fill = true;
+          dataset.tension = 0.4;
+          dataset.pointRadius = 3;
+          dataset.borderDash = [];
+
+          titleEl.innerText = "נתוני מדד 2";
+          descEl.innerText = "ויזואליזציה מסוג שטח";
+          valEl.innerText = "42.5";
+          valEl.className = "text-2xl font-bold text-amber-500";
+        } else if (currentMetric === "metric3") {
+          // Generic Visual 3: Dashed Line Chart
+          secondaryChart.config.type = "line";
+          dataset.data = data.metric3;
+          dataset.borderColor = "#10b981"; // Green
+          dataset.backgroundColor = "transparent";
+          dataset.borderDash = [5, 5]; // Dashed line
+          dataset.fill = false;
+          dataset.tension = 0.1;
+          dataset.pointRadius = 4;
+
+          titleEl.innerText = "נתוני מדד 3";
+          descEl.innerText = "ויזואליזציה קווית";
+          valEl.innerText = "12";
+          valEl.className = "text-2xl font-bold text-emerald-500";
+        }
+
+        secondaryChart.update();
+      }
+    </script>
+  </body>
+</html>
